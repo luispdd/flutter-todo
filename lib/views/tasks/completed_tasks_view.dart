@@ -191,18 +191,13 @@ class CompletedTasksView extends StatelessWidget {
   ) async {
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (ctx) => TaskDialog(
-        categoryId: category.id,
-        categories: controller.categories,
-        item: item,
-      ),
+      builder: (ctx) => TaskDialog(item: item),
     );
 
     if (result != null) {
       final updated = item.copyWith(
         title: result['title'] as String,
         description: result['description'] as String,
-        categoryId: result['categoryId'] as String,
         dueDate: result['dueDate'] as DateTime?,
         clearDueDate: result['dueDate'] == null,
       );

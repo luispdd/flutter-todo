@@ -81,7 +81,8 @@ void main() {
     );
   }
 
-  testWidgets('Active task has Checkbox and tapping body toggles selection without opening edit dialog',
+  testWidgets(
+      'Active task has Checkbox and tapping body toggles selection without opening edit dialog',
       (WidgetTester tester) async {
     await tester.pumpWidget(createTestWidget());
     await tester.pumpAndSettle();
@@ -113,7 +114,8 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Complete'), findsOneWidget);
 
     // Verify NO delete button is shown in bottom bar for active tasks selection
-    expect(find.widgetWithIcon(FilledButton, Icons.delete_forever_rounded), findsNothing);
+    expect(find.widgetWithIcon(FilledButton, Icons.delete_forever_rounded),
+        findsNothing);
 
     // Tap Complete button
     await tester.tap(find.widgetWithText(FilledButton, 'Complete'));
@@ -133,12 +135,15 @@ void main() {
     await tester.tap(find.byIcon(Icons.edit_outlined));
     await tester.pumpAndSettle();
 
-    // Verify TaskDialog opens
+    // Verify TaskDialog opens without category or placement selectors
     expect(find.text('Edit Task'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Save Changes'), findsOneWidget);
+    expect(find.text('Category'), findsNothing);
+    expect(find.byType(SegmentedButton<bool>), findsNothing);
   });
 
-  testWidgets('Completed task selection displays Reactivate and Permanently Delete buttons at bottom',
+  testWidgets(
+      'Completed task selection displays Reactivate and Permanently Delete buttons at bottom',
       (WidgetTester tester) async {
     await tester.pumpWidget(createTestWidget());
     await tester.pumpAndSettle();
@@ -165,9 +170,80 @@ void main() {
     // Should now have no completed tasks
     expect(find.text('No completed tasks yet'), findsOneWidget);
 
-    // Switch back to Active tab and verify it was restored
+    // Switch back to Active tab and verify it was restored to the top
     await tester.tap(find.text('Active'));
     await tester.pumpAndSettle();
     expect(find.text('Submit invoice'), findsOneWidget);
+    expect(
+      todoController
+          .getActiveTodos(testCategory.id)
+          .map((t) => t.title)
+          .toList(),
+      equals(['Submit invoice', 'Write report']),
+    );
+  });
+
+  testWidgets(
+      'Add Task modal hides category selector and defaults to Top placement',
+      (WidgetTester tester) async {
+    await todoController.addCategory(
+      name: 'Personal',
+      colorValue: Colors.green.toARGB32(),
+      iconCodePoint: Icons.person.codePoint,
+    );
+
+    await tester.pumpWidget(createTestWidget());
+    await tester.pumpAndSettle();
+
+    // Open Add Task modal
+    await tester.tap(find.widgetWithText(FilledButton, 'Add Task'));
+    await tester.pumpAndSettle();
+
+    // Category selector is gone; Top/Bottom placement defaults to Top
+    expect(find.text('New Task'), findsOneWidget);
+    expect(find.text('Category'), findsNothing);
+    expect(find.text('Top'), findsOneWidget);
+    expect(find.text('Bottom'), findsOneWidget);
+
+    final segmented = tester
+        .widget<SegmentedButton<bool>>(find.byType(SegmentedButton<bool>));
+    expect(segmented.selected, equals({true}));
+
+    // Enter title and submit with default Top placement
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Task Title'),
+      'Urgent task',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Add Task').last);
+    await tester.pumpAndSettle();
+
+    expect(
+      todoController
+          .getActiveTodos(testCategory.id)
+          .map((t) => t.title)
+          .toList(),
+      equals(['Urgent task', 'Write report']),
+    );
+
+    // Open Add Task modal again, pick Bottom, and submit
+    await tester.tap(find.widgetWithText(FilledButton, 'Add Task'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Bottom'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Task Title'),
+      'Later task',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Add Task').last);
+    await tester.pumpAndSettle();
+
+    expect(
+      todoController
+          .getActiveTodos(testCategory.id)
+          .map((t) => t.title)
+          .toList(),
+      equals(['Urgent task', 'Write report', 'Later task']),
+    );
   });
 }

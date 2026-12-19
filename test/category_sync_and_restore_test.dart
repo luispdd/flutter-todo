@@ -45,7 +45,8 @@ class FakeStorageService extends StorageService {
 
 void main() {
   group('Category Sync and Restoration Tests', () {
-    test('Category model preserves isApiSyncEnabled across toJson and fromJson', () {
+    test('Category model preserves isApiSyncEnabled across toJson and fromJson',
+        () {
       final category = Category(
         id: 'cat-1',
         name: 'Work',
@@ -66,7 +67,8 @@ void main() {
       expect(copy.isApiSyncEnabled, isFalse);
     });
 
-    testWidgets('CompletedTasksView renders title in bold without strike-through',
+    testWidgets(
+        'CompletedTasksView renders title in bold without strike-through',
         (WidgetTester tester) async {
       final category = Category(
         id: 'cat-1',
@@ -118,7 +120,8 @@ void main() {
       expect(textWidget.style?.decoration, isNot(TextDecoration.lineThrough));
     });
 
-    testWidgets('CategoryTasksScreen shows sync buttons only when isApiSyncEnabled is true',
+    testWidgets(
+        'CategoryTasksScreen shows sync buttons only when isApiSyncEnabled is true',
         (WidgetTester tester) async {
       final syncCategory = Category(
         id: 'cat-sync',
@@ -262,24 +265,13 @@ void main() {
       expect(lastTaskBottom, lessThan(addTaskTop));
     });
 
-    testWidgets('TaskDialog and CategoryDialog configure TextCapitalization.sentences',
+    testWidgets(
+        'TaskDialog and CategoryDialog configure TextCapitalization.sentences',
         (WidgetTester tester) async {
-      final category = Category(
-        id: 'cat-1',
-        name: 'General',
-        colorValue: 0xFF123456,
-        iconCodePoint: 123,
-        order: 0,
-        createdAt: DateTime.now(),
-      );
-
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
-            body: TaskDialog(
-              categoryId: category.id,
-              categories: [category],
-            ),
+            body: TaskDialog(),
           ),
         ),
       );
@@ -309,7 +301,8 @@ void main() {
       );
     });
 
-    testWidgets('CategoriesScreen automatically navigates to last active category on launch',
+    testWidgets(
+        'CategoriesScreen automatically navigates to last active category on launch',
         (WidgetTester tester) async {
       final category = Category(
         id: 'cat-auto',

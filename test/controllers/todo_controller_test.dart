@@ -132,9 +132,12 @@ void main() {
       );
       final catId = controller.categories.first.id;
 
-      await controller.addTodo(categoryId: catId, title: 'First');
-      await controller.addTodo(categoryId: catId, title: 'Second');
-      await controller.addTodo(categoryId: catId, title: 'Third');
+      await controller.addTodo(
+          categoryId: catId, title: 'First', addToTop: false);
+      await controller.addTodo(
+          categoryId: catId, title: 'Second', addToTop: false);
+      await controller.addTodo(
+          categoryId: catId, title: 'Third', addToTop: false);
 
       expect(controller.getActiveTodos(catId).map((t) => t.title).toList(),
           equals(['First', 'Second', 'Third']));
@@ -198,6 +201,78 @@ void main() {
       await controller.importData(mergeData, replaceAll: false);
       expect(controller.categories.length, equals(2));
       expect(controller.allTodos.length, equals(1));
+    });
+
+    test('addTodo places new tasks at top by default and supports bottom option',
+        () async {
+      await controller.addCategory(
+        name: 'Placement',
+        colorValue: 0xFF0000FF,
+        iconCodePoint: 100,
+      );
+      final catId = controller.categories.first.id;
+
+      await controller.addTodo(categoryId: catId, title: 'First');
+      await controller.addTodo(categoryId: catId, title: 'Second');
+      await controller.addTodo(
+          categoryId: catId, title: 'Last', addToTop: false);
+      await controller.addTodo(categoryId: catId, title: 'Newest');
+
+      expect(
+        controller.getActiveTodos(catId).map((t) => t.title).toList(),
+        equals(['Newest', 'Second', 'First', 'Last']),
+      );
+    });
+
+    test('toggleTodoComplete and batchRestoreSelected restore tasks to top of active list',
+        () async {
+      await controller.addCategory(
+        name: 'Restore Order',
+        colorValue: 0xFF00AAFF,
+        iconCodePoint: 100,
+      );
+      final catId = controller.categories.first.id;
+
+      await controller.addTodo(
+          categoryId: catId, title: 'Active 1', addToTop: false);
+      await controller.addTodo(
+          categoryId: catId, title: 'Active 2', addToTop: false);
+      await controller.addTodo(
+          categoryId: catId, title: 'To Complete A', addToTop: false);
+      await controller.addTodo(
+          categoryId: catId, title: 'To Complete B', addToTop: false);
+      await controller.addTodo(
+          categoryId: catId, title: 'To Complete C', addToTop: false);
+
+      final initial = controller.getActiveTodos(catId);
+      await controller.toggleTodoComplete(initial[2].id); // To Complete A
+      await controller.toggleTodoComplete(initial[3].id); // To Complete B
+      await controller.toggleTodoComplete(initial[4].id); // To Complete C
+
+      // Single restore puts To Complete B at top
+      await controller.toggleTodoComplete(initial[3].id);
+      expect(
+        controller.getActiveTodos(catId).map((t) => t.title).toList(),
+        equals(['To Complete B', 'Active 1', 'Active 2']),
+      );
+
+      // Batch restore remaining completed tasks puts them at top preserving their order
+      final remainingCompleted = controller.getCompletedTodos(catId);
+      controller.toggleSelection(remainingCompleted[0].id, isCompleted: true);
+      controller.toggleSelection(remainingCompleted[1].id, isCompleted: true);
+      await controller.batchRestoreSelected();
+
+      expect(
+        controller.getActiveTodos(catId).map((t) => t.title).toList(),
+        equals([
+          'To Complete A',
+          'To Complete C',
+          'To Complete B',
+          'Active 1',
+          'Active 2',
+        ]),
+      );
+      expect(controller.getCompletedTodos(catId), isEmpty);
     });
   });
 }

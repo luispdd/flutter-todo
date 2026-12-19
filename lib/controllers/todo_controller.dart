@@ -29,10 +29,12 @@ class TodoController extends ChangeNotifier {
   List<TodoItem> get allTodos => List.unmodifiable(_todos);
 
   Set<String> get selectedActiveIds => Set.unmodifiable(_selectedActiveIds);
-  Set<String> get selectedCompletedIds => Set.unmodifiable(_selectedCompletedIds);
+  Set<String> get selectedCompletedIds =>
+      Set.unmodifiable(_selectedCompletedIds);
 
-  bool isSelectionActive(bool isCompleted) =>
-      isCompleted ? _selectedCompletedIds.isNotEmpty : _selectedActiveIds.isNotEmpty;
+  bool isSelectionActive(bool isCompleted) => isCompleted
+      ? _selectedCompletedIds.isNotEmpty
+      : _selectedActiveIds.isNotEmpty;
 
   int getSelectionCount(bool isCompleted) =>
       isCompleted ? _selectedCompletedIds.length : _selectedActiveIds.length;
@@ -156,11 +158,9 @@ class TodoController extends ChangeNotifier {
     required String title,
     String description = '',
     DateTime? dueDate,
+    bool addToTop = true,
   }) async {
-    final active = getActiveTodos(categoryId);
-    final nextOrder = active.isEmpty
-        ? 0
-        : (active.map((t) => t.order).reduce((a, b) => a > b ? a : b) + 1);
+    final existingActive = getActiveTodos(categoryId);
 
     final todo = TodoItem(
       id: _uuid.v4(),
@@ -168,12 +168,15 @@ class TodoController extends ChangeNotifier {
       title: title.trim(),
       description: description.trim(),
       isCompleted: false,
-      order: nextOrder,
+      order: addToTop ? 0 : existingActive.length,
       createdAt: DateTime.now(),
       dueDate: dueDate,
     );
 
     _todos.add(todo);
+    final orderedActive =
+        addToTop ? [todo, ...existingActive] : [...existingActive, todo];
+    _applyActiveOrder(orderedActive);
     await _persistAndNotify();
   }
 
@@ -191,19 +194,28 @@ class TodoController extends ChangeNotifier {
       final current = _todos[index];
       final willBeCompleted = !current.isCompleted;
 
-      final targetList = willBeCompleted
-          ? getCompletedTodos(current.categoryId)
-          : getActiveTodos(current.categoryId);
-      final nextOrder = targetList.isEmpty
-          ? 0
-          : (targetList.map((t) => t.order).reduce((a, b) => a > b ? a : b) + 1);
+      if (willBeCompleted) {
+        final completed = getCompletedTodos(current.categoryId);
+        final nextOrder = completed.isEmpty
+            ? 0
+            : (completed.map((t) => t.order).reduce((a, b) => a > b ? a : b) +
+                1);
 
-      _todos[index] = current.copyWith(
-        isCompleted: willBeCompleted,
-        order: nextOrder,
-        completedAt: willBeCompleted ? DateTime.now() : null,
-        clearCompletedAt: !willBeCompleted,
-      );
+        _todos[index] = current.copyWith(
+          isCompleted: true,
+          order: nextOrder,
+          completedAt: DateTime.now(),
+        );
+      } else {
+        final existingActive = getActiveTodos(current.categoryId);
+        final restored = current.copyWith(
+          isCompleted: false,
+          order: 0,
+          clearCompletedAt: true,
+        );
+        _todos[index] = restored;
+        _applyActiveOrder([restored, ...existingActive]);
+      }
 
       _selectedActiveIds.remove(todoId);
       _selectedCompletedIds.remove(todoId);
@@ -224,7 +236,8 @@ class TodoController extends ChangeNotifier {
     }
   }
 
-  Future<void> reorderActiveTodos(String categoryId, int oldIndex, int newIndex) async {
+  Future<void> reorderActiveTodos(
+      String categoryId, int oldIndex, int newIndex) async {
     if (oldIndex < newIndex) {
       newIndex -= 1;
     }
@@ -244,7 +257,8 @@ class TodoController extends ChangeNotifier {
     await _persistAndNotify();
   }
 
-  Future<void> reorderCompletedTodos(String categoryId, int oldIndex, int newIndex) async {
+  Future<void> reorderCompletedTodos(
+      String categoryId, int oldIndex, int newIndex) async {
     if (oldIndex < newIndex) {
       newIndex -= 1;
     }
@@ -283,7 +297,9 @@ class TodoController extends ChangeNotifier {
   }
 
   void selectAll(String categoryId, {required bool isCompleted}) {
-    final items = isCompleted ? getCompletedTodos(categoryId) : getActiveTodos(categoryId);
+    final items = isCompleted
+        ? getCompletedTodos(categoryId)
+        : getActiveTodos(categoryId);
     final set = isCompleted ? _selectedCompletedIds : _selectedActiveIds;
     if (set.length == items.length) {
       set.clear();
@@ -327,17 +343,35 @@ class TodoController extends ChangeNotifier {
   Future<void> batchRestoreSelected() async {
     if (_selectedCompletedIds.isEmpty) return;
 
-    for (int i = 0; i < _todos.length; i++) {
-      if (_selectedCompletedIds.contains(_todos[i].id)) {
-        _todos[i] = _todos[i].copyWith(
-          isCompleted: false,
-          clearCompletedAt: true,
-        );
+    final affectedCategories = _todos
+        .where((t) => _selectedCompletedIds.contains(t.id))
+        .map((t) => t.categoryId)
+        .toSet();
+
+    for (final categoryId in affectedCategories) {
+      final existingActive = getActiveTodos(categoryId);
+      final toRestore = getCompletedTodos(categoryId)
+          .where((t) => _selectedCompletedIds.contains(t.id))
+          .toList();
+
+      final restoredItems = <TodoItem>[];
+      for (final item in toRestore) {
+        final idx = _todos.indexWhere((t) => t.id == item.id);
+        if (idx != -1) {
+          final updated = _todos[idx].copyWith(
+            isCompleted: false,
+            clearCompletedAt: true,
+          );
+          _todos[idx] = updated;
+          restoredItems.add(updated);
+        }
       }
+
+      _applyActiveOrder([...restoredItems, ...existingActive]);
+      _normalizeOrdersForCategory(categoryId);
     }
 
     _selectedCompletedIds.clear();
-    _normalizeOrders();
     await _persistAndNotify();
   }
 
@@ -393,7 +427,8 @@ class TodoController extends ChangeNotifier {
     return data.toPrettyJson();
   }
 
-  Future<void> importData(AppData incomingData, {required bool replaceAll}) async {
+  Future<void> importData(AppData incomingData,
+      {required bool replaceAll}) async {
     if (replaceAll) {
       _categories = List<Category>.from(incomingData.categories);
       _todos = List<TodoItem>.from(incomingData.todos);
@@ -418,6 +453,15 @@ class TodoController extends ChangeNotifier {
   }
 
   // --- Helpers ---
+
+  void _applyActiveOrder(List<TodoItem> orderedActive) {
+    for (int i = 0; i < orderedActive.length; i++) {
+      final idx = _todos.indexWhere((t) => t.id == orderedActive[i].id);
+      if (idx != -1) {
+        _todos[idx] = _todos[idx].copyWith(order: i);
+      }
+    }
+  }
 
   void _normalizeOrders() {
     for (int i = 0; i < _categories.length; i++) {

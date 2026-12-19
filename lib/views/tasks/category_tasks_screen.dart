@@ -224,18 +224,16 @@ class _CategoryTasksScreenState extends State<CategoryTasksScreen>
     final controller = context.read<TodoController>();
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (ctx) => TaskDialog(
-        categoryId: category.id,
-        categories: controller.categories,
-      ),
+      builder: (ctx) => const TaskDialog(),
     );
 
     if (result != null) {
       await controller.addTodo(
-        categoryId: result['categoryId'] as String,
+        categoryId: category.id,
         title: result['title'] as String,
         description: result['description'] as String,
         dueDate: result['dueDate'] as DateTime?,
+        addToTop: result['addToTop'] as bool? ?? true,
       );
     }
   }

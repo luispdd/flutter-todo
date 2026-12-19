@@ -1,17 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../models/category.dart';
 import '../../models/todo_item.dart';
 
 class TaskDialog extends StatefulWidget {
-  final String categoryId;
-  final List<Category> categories;
   final TodoItem? item;
 
   const TaskDialog({
     super.key,
-    required this.categoryId,
-    required this.categories,
     this.item,
   });
 
@@ -22,7 +17,7 @@ class TaskDialog extends StatefulWidget {
 class _TaskDialogState extends State<TaskDialog> {
   late final TextEditingController _titleController;
   late final TextEditingController _descController;
-  late String _selectedCategoryId;
+  bool _addToTop = true;
   DateTime? _selectedDueDate;
   final _formKey = GlobalKey<FormState>();
 
@@ -32,7 +27,6 @@ class _TaskDialogState extends State<TaskDialog> {
     _titleController = TextEditingController(text: widget.item?.title ?? '');
     _descController =
         TextEditingController(text: widget.item?.description ?? '');
-    _selectedCategoryId = widget.item?.categoryId ?? widget.categoryId;
     _selectedDueDate = widget.item?.dueDate;
   }
 
@@ -61,8 +55,8 @@ class _TaskDialogState extends State<TaskDialog> {
       Navigator.of(context).pop({
         'title': _titleController.text.trim(),
         'description': _descController.text.trim(),
-        'categoryId': _selectedCategoryId,
         'dueDate': _selectedDueDate,
+        if (widget.item == null) 'addToTop': _addToTop,
       });
     }
   }
@@ -112,29 +106,34 @@ class _TaskDialogState extends State<TaskDialog> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                if (widget.categories.length > 1) ...[
-                  DropdownButtonFormField<String>(
-                    initialValue: _selectedCategoryId,
-                    decoration: const InputDecoration(
-                      labelText: 'Category',
-                      prefixIcon: Icon(Icons.folder_outlined),
-                    ),
-                    items: widget.categories.map((cat) {
-                      return DropdownMenuItem(
-                        value: cat.id,
-                        child: Row(
-                          children: [
-                            Icon(cat.icon, color: cat.color, size: 18),
-                            const SizedBox(width: 8),
-                            Text(cat.name),
-                          ],
+                if (!isEditing) ...[
+                  Text(
+                    'Add to',
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<bool>(
+                      segments: const [
+                        ButtonSegment<bool>(
+                          value: true,
+                          label: Text('Top'),
+                          icon:
+                              Icon(Icons.vertical_align_top_rounded, size: 18),
                         ),
-                      );
-                    }).toList(),
-                    onChanged: (val) {
-                      if (val != null)
-                        setState(() => _selectedCategoryId = val);
-                    },
+                        ButtonSegment<bool>(
+                          value: false,
+                          label: Text('Bottom'),
+                          icon: Icon(Icons.vertical_align_bottom_rounded,
+                              size: 18),
+                        ),
+                      ],
+                      selected: {_addToTop},
+                      onSelectionChanged: (selection) {
+                        setState(() => _addToTop = selection.first);
+                      },
+                    ),
                   ),
                   const SizedBox(height: 16),
                 ],
