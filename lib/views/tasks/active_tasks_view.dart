@@ -49,14 +49,15 @@ class ActiveTasksView extends StatelessWidget {
     }
 
     return ReorderableListView.builder(
-      padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 80),
+      padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 16),
       itemCount: activeTodos.length,
       onReorder: (oldIndex, newIndex) {
         controller.reorderActiveTodos(category.id, oldIndex, newIndex);
       },
       itemBuilder: (context, index) {
         final item = activeTodos[index];
-        final isSelected = controller.isItemSelected(item.id, isCompleted: false);
+        final isSelected =
+            controller.isItemSelected(item.id, isCompleted: false);
 
         return Card(
           key: ValueKey(item.id),
@@ -67,7 +68,7 @@ class ActiveTasksView extends StatelessWidget {
             side: BorderSide(
               color: isSelected
                   ? Theme.of(context).colorScheme.primary
-                  : Theme.of(context).dividerColor.withOpacity(0.2),
+                  : Theme.of(context).dividerColor.withValues(alpha: 0.2),
               width: isSelected ? 1.5 : 1,
             ),
           ),
@@ -126,7 +127,8 @@ class ActiveTasksView extends StatelessWidget {
                   ),
                   IconButton(
                     tooltip: 'Delete Task',
-                    icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Colors.redAccent),
+                    icon: const Icon(Icons.delete_outline_rounded,
+                        size: 18, color: Colors.redAccent),
                     onPressed: () => controller.deleteTodo(item.id),
                   ),
                   ReorderableDragStartListener(
@@ -202,7 +204,7 @@ class _DueDateBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color.withOpacity(0.3), width: 0.8),
+        border: Border.all(color: color.withValues(alpha: 0.3), width: 0.8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

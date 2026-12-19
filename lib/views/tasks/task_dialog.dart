@@ -30,7 +30,8 @@ class _TaskDialogState extends State<TaskDialog> {
   void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.item?.title ?? '');
-    _descController = TextEditingController(text: widget.item?.description ?? '');
+    _descController =
+        TextEditingController(text: widget.item?.description ?? '');
     _selectedCategoryId = widget.item?.categoryId ?? widget.categoryId;
     _selectedDueDate = widget.item?.dueDate;
   }
@@ -84,6 +85,7 @@ class _TaskDialogState extends State<TaskDialog> {
                 TextFormField(
                   controller: _titleController,
                   autofocus: true,
+                  textCapitalization: TextCapitalization.sentences,
                   decoration: const InputDecoration(
                     labelText: 'Task Title',
                     hintText: 'What needs to be done?',
@@ -101,6 +103,7 @@ class _TaskDialogState extends State<TaskDialog> {
                 TextFormField(
                   controller: _descController,
                   maxLines: 3,
+                  textCapitalization: TextCapitalization.sentences,
                   decoration: const InputDecoration(
                     labelText: 'Notes (optional)',
                     hintText: 'Add details, links, or sub-points...',
@@ -111,7 +114,7 @@ class _TaskDialogState extends State<TaskDialog> {
                 const SizedBox(height: 16),
                 if (widget.categories.length > 1) ...[
                   DropdownButtonFormField<String>(
-                    value: _selectedCategoryId,
+                    initialValue: _selectedCategoryId,
                     decoration: const InputDecoration(
                       labelText: 'Category',
                       prefixIcon: Icon(Icons.folder_outlined),
@@ -129,7 +132,8 @@ class _TaskDialogState extends State<TaskDialog> {
                       );
                     }).toList(),
                     onChanged: (val) {
-                      if (val != null) setState(() => _selectedCategoryId = val);
+                      if (val != null)
+                        setState(() => _selectedCategoryId = val);
                     },
                   ),
                   const SizedBox(height: 16),
@@ -139,7 +143,8 @@ class _TaskDialogState extends State<TaskDialog> {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: _pickDueDate,
-                        icon: const Icon(Icons.calendar_today_rounded, size: 18),
+                        icon:
+                            const Icon(Icons.calendar_today_rounded, size: 18),
                         label: Text(
                           _selectedDueDate == null
                               ? 'Set Due Date'
@@ -150,7 +155,8 @@ class _TaskDialogState extends State<TaskDialog> {
                     if (_selectedDueDate != null)
                       IconButton(
                         tooltip: 'Clear Date',
-                        onPressed: () => setState(() => _selectedDueDate = null),
+                        onPressed: () =>
+                            setState(() => _selectedDueDate = null),
                         icon: const Icon(Icons.close_rounded, size: 18),
                       ),
                   ],

@@ -22,8 +22,10 @@ class _CategoryDialogState extends State<CategoryDialog> {
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.category?.name ?? '');
-    _selectedColor = widget.category?.colorValue ?? AppTheme.categoryColors.first.value;
-    _selectedIcon = widget.category?.iconCodePoint ?? AppTheme.categoryIcons.first.codePoint;
+    _selectedColor =
+        widget.category?.colorValue ?? AppTheme.categoryColors.first.toARGB32();
+    _selectedIcon = widget.category?.iconCodePoint ??
+        AppTheme.categoryIcons.first.codePoint;
     _isApiSyncEnabled = widget.category?.isApiSyncEnabled ?? false;
   }
 
@@ -62,6 +64,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
                 TextFormField(
                   controller: _nameController,
                   autofocus: true,
+                  textCapitalization: TextCapitalization.sentences,
                   decoration: const InputDecoration(
                     labelText: 'Category Name',
                     hintText: 'e.g., Work, Personal, Groceries',
@@ -85,9 +88,10 @@ class _CategoryDialogState extends State<CategoryDialog> {
                   spacing: 8,
                   runSpacing: 8,
                   children: AppTheme.categoryColors.map((color) {
-                    final isSelected = _selectedColor == color.value;
+                    final isSelected = _selectedColor == color.toARGB32();
                     return InkWell(
-                      onTap: () => setState(() => _selectedColor = color.value),
+                      onTap: () =>
+                          setState(() => _selectedColor = color.toARGB32()),
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
                         width: 36,
@@ -101,7 +105,7 @@ class _CategoryDialogState extends State<CategoryDialog> {
                           boxShadow: isSelected
                               ? [
                                   BoxShadow(
-                                    color: color.withOpacity(0.5),
+                                    color: color.withValues(alpha: 0.5),
                                     blurRadius: 8,
                                     spreadRadius: 2,
                                   )
@@ -109,7 +113,8 @@ class _CategoryDialogState extends State<CategoryDialog> {
                               : null,
                         ),
                         child: isSelected
-                            ? const Icon(Icons.check, color: Colors.white, size: 20)
+                            ? const Icon(Icons.check,
+                                color: Colors.white, size: 20)
                             : null,
                       ),
                     );
@@ -127,26 +132,29 @@ class _CategoryDialogState extends State<CategoryDialog> {
                   children: AppTheme.categoryIcons.map((iconData) {
                     final isSelected = _selectedIcon == iconData.codePoint;
                     return InkWell(
-                      onTap: () => setState(() => _selectedIcon = iconData.codePoint),
+                      onTap: () =>
+                          setState(() => _selectedIcon = iconData.codePoint),
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? Color(_selectedColor).withOpacity(0.15)
+                              ? Color(_selectedColor).withValues(alpha: 0.15)
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: isSelected
                                 ? Color(_selectedColor)
-                                : Colors.grey.withOpacity(0.3),
+                                : Colors.grey.withValues(alpha: 0.3),
                             width: isSelected ? 2 : 1,
                           ),
                         ),
                         child: Icon(
                           iconData,
-                          color: isSelected ? Color(_selectedColor) : Colors.grey.shade700,
+                          color: isSelected
+                              ? Color(_selectedColor)
+                              : Colors.grey.shade700,
                           size: 22,
                         ),
                       ),

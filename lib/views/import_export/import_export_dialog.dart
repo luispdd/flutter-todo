@@ -54,7 +54,8 @@ class _ImportExportDialogState extends State<ImportExportDialog>
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Clipboard is empty or contains non-text data.')),
+          const SnackBar(
+              content: Text('Clipboard is empty or contains non-text data.')),
         );
       }
     }
@@ -174,7 +175,10 @@ class _ImportExportDialogState extends State<ImportExportDialog>
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.4),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .primaryContainer
+                              .withValues(alpha: 0.4),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -185,7 +189,8 @@ class _ImportExportDialogState extends State<ImportExportDialog>
                             Expanded(
                               child: Text(
                                 '${controller.categories.length} Categories, ${controller.allTodos.length} Tasks ready for export.',
-                                style: const TextStyle(fontWeight: FontWeight.w600),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600),
                               ),
                             ),
                           ],
@@ -196,11 +201,13 @@ class _ImportExportDialogState extends State<ImportExportDialog>
                         child: Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).brightness == Brightness.dark
-                                ? const Color(0xFF0F172A)
-                                : const Color(0xFFF1F5F9),
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                    ? const Color(0xFF0F172A)
+                                    : const Color(0xFFF1F5F9),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.withOpacity(0.2)),
+                            border: Border.all(
+                                color: Colors.grey.withValues(alpha: 0.2)),
                           ),
                           child: SingleChildScrollView(
                             child: SelectableText(
@@ -272,8 +279,8 @@ class _ImportExportDialogState extends State<ImportExportDialog>
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             color: _validationResult!.isValid
-                                ? Colors.green.withOpacity(0.12)
-                                : Colors.red.withOpacity(0.12),
+                                ? Colors.green.withValues(alpha: 0.12)
+                                : Colors.red.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
                               color: _validationResult!.isValid
@@ -297,7 +304,8 @@ class _ImportExportDialogState extends State<ImportExportDialog>
                                 child: Text(
                                   _validationResult!.isValid
                                       ? 'Valid schema: ${_validationResult!.data!.categories.length} Categories, ${_validationResult!.data!.todos.length} Tasks'
-                                      : (_validationResult!.errorMessage ?? 'Invalid format'),
+                                      : (_validationResult!.errorMessage ??
+                                          'Invalid format'),
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
@@ -335,11 +343,14 @@ class _ImportExportDialogState extends State<ImportExportDialog>
                       const SizedBox(height: 12),
                       FilledButton.icon(
                         icon: const Icon(Icons.download_rounded),
-                        label: Text(_mergeMode ? 'Merge Import' : 'Replace & Import'),
+                        label: Text(
+                            _mergeMode ? 'Merge Import' : 'Replace & Import'),
                         style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           backgroundColor: _validationResult?.isValid == true
-                              ? (_mergeMode ? Colors.indigo : Colors.deepOrange.shade700)
+                              ? (_mergeMode
+                                  ? Colors.indigo
+                                  : Colors.deepOrange.shade700)
                               : Colors.grey,
                         ),
                         onPressed: _validationResult?.isValid == true

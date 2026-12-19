@@ -27,7 +27,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _restoreActiveCategory());
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _restoreActiveCategory());
   }
 
   Future<void> _restoreActiveCategory() async {
@@ -79,7 +80,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         name: result['name'] as String,
         colorValue: result['colorValue'] as int,
         iconCodePoint: result['iconCodePoint'] as int,
-        isApiSyncEnabled: result['isApiSyncEnabled'] as bool? ?? category.isApiSyncEnabled,
+        isApiSyncEnabled:
+            result['isApiSyncEnabled'] as bool? ?? category.isApiSyncEnabled,
       );
       await controller.updateCategory(updated);
     }
@@ -96,10 +98,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       builder: (ctx) => AlertDialog(
         title: const Text('Delete Category?'),
         content: Text(
-          'Are you sure you want to delete "${category.name}"?' +
-              (totalCount > 0
-                  ? '\n\nThis will also permanently delete $totalCount task(s) inside it.'
-                  : ''),
+          'Are you sure you want to delete "${category.name}"?${totalCount > 0 ? '\n\nThis will also permanently delete $totalCount task(s) inside it.' : ''}',
         ),
         actions: [
           TextButton(
@@ -140,8 +139,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     final allCategories = controller.categories;
     final filteredCategories = _searchQuery.isEmpty
         ? allCategories
-        : allCategories.where((c) =>
-            c.name.toLowerCase().contains(_searchQuery.toLowerCase())).toList();
+        : allCategories
+            .where((c) =>
+                c.name.toLowerCase().contains(_searchQuery.toLowerCase()))
+            .toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -163,8 +164,12 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             onPressed: () => _openImportExport(context),
           ),
           IconButton(
-            tooltip: widget.isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode',
-            icon: Icon(widget.isDarkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded),
+            tooltip: widget.isDarkMode
+                ? 'Switch to Light Mode'
+                : 'Switch to Dark Mode',
+            icon: Icon(widget.isDarkMode
+                ? Icons.light_mode_rounded
+                : Icons.dark_mode_rounded),
             onPressed: widget.onToggleTheme,
           ),
           const SizedBox(width: 8),
@@ -185,7 +190,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         onPressed: () => setState(() => _searchQuery = ''),
                       )
                     : null,
-                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                contentPadding:
+                    const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
               ),
             ),
           ),
@@ -207,7 +213,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                             allCategories.isEmpty
                                 ? 'No categories yet'
                                 : 'No matching categories found',
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
                                   color: Colors.grey.shade600,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -242,11 +251,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                         itemCount: filteredCategories.length,
                         itemBuilder: (context, index) {
                           final category = filteredCategories[index];
-                          final activeCount = controller.getActiveCount(category.id);
+                          final activeCount =
+                              controller.getActiveCount(category.id);
                           final completedCount =
                               controller.getCompletedCount(category.id);
                           final total = activeCount + completedCount;
-                          final progress = total > 0 ? (completedCount / total) : 0.0;
+                          final progress =
+                              total > 0 ? (completedCount / total) : 0.0;
 
                           return Card(
                             clipBehavior: Clip.antiAlias,
@@ -264,15 +275,18 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                 padding: const EdgeInsets.all(16.0),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Row(
                                       children: [
                                         Container(
                                           padding: const EdgeInsets.all(10),
                                           decoration: BoxDecoration(
-                                            color: category.color.withOpacity(0.15),
-                                            borderRadius: BorderRadius.circular(12),
+                                            color: category.color
+                                                .withValues(alpha: 0.15),
+                                            borderRadius:
+                                                BorderRadius.circular(12),
                                           ),
                                           child: Icon(
                                             category.icon,
@@ -282,12 +296,15 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                         ),
                                         const Spacer(),
                                         PopupMenuButton<String>(
-                                          icon: const Icon(Icons.more_vert_rounded, size: 20),
+                                          icon: const Icon(
+                                              Icons.more_vert_rounded,
+                                              size: 20),
                                           onSelected: (val) {
                                             if (val == 'edit') {
                                               _editCategory(context, category);
                                             } else if (val == 'delete') {
-                                              _deleteCategory(context, category);
+                                              _deleteCategory(
+                                                  context, category);
                                             }
                                           },
                                           itemBuilder: (ctx) => [
@@ -295,7 +312,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                               value: 'edit',
                                               child: Row(
                                                 children: [
-                                                  Icon(Icons.edit_outlined, size: 18),
+                                                  Icon(Icons.edit_outlined,
+                                                      size: 18),
                                                   SizedBox(width: 8),
                                                   Text('Edit Category'),
                                                 ],
@@ -305,11 +323,15 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                               value: 'delete',
                                               child: Row(
                                                 children: [
-                                                  Icon(Icons.delete_outline_rounded,
-                                                      size: 18, color: Colors.red),
+                                                  Icon(
+                                                      Icons
+                                                          .delete_outline_rounded,
+                                                      size: 18,
+                                                      color: Colors.red),
                                                   SizedBox(width: 8),
                                                   Text('Delete Category',
-                                                      style: TextStyle(color: Colors.red)),
+                                                      style: TextStyle(
+                                                          color: Colors.red)),
                                                 ],
                                               ),
                                             ),
@@ -318,7 +340,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                       ],
                                     ),
                                     Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           category.name,
@@ -339,13 +362,15 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                         ),
                                         const SizedBox(height: 8),
                                         ClipRRect(
-                                          borderRadius: BorderRadius.circular(4),
+                                          borderRadius:
+                                              BorderRadius.circular(4),
                                           child: LinearProgressIndicator(
                                             value: progress,
                                             minHeight: 5,
-                                            backgroundColor:
-                                                category.color.withOpacity(0.15),
-                                            valueColor: AlwaysStoppedAnimation<Color>(
+                                            backgroundColor: category.color
+                                                .withValues(alpha: 0.15),
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
                                               category.color,
                                             ),
                                           ),

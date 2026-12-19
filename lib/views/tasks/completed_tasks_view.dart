@@ -49,7 +49,7 @@ class CompletedTasksView extends StatelessWidget {
     }
 
     return ReorderableListView.builder(
-      padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 80),
+      padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 16),
       itemCount: completedTodos.length,
       onReorder: (oldIndex, newIndex) {
         controller.reorderCompletedTodos(category.id, oldIndex, newIndex);
@@ -64,14 +64,14 @@ class CompletedTasksView extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: 8),
           elevation: isSelected ? 2 : 0,
           color: Theme.of(context).brightness == Brightness.dark
-              ? const Color(0xFF1E293B).withOpacity(0.6)
+              ? const Color(0xFF1E293B).withValues(alpha: 0.6)
               : const Color(0xFFF1F5F9),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
             side: BorderSide(
               color: isSelected
                   ? Theme.of(context).colorScheme.primary
-                  : Theme.of(context).dividerColor.withOpacity(0.2),
+                  : Theme.of(context).dividerColor.withValues(alpha: 0.2),
               width: isSelected ? 1.5 : 1,
             ),
           ),
@@ -99,7 +99,7 @@ class CompletedTasksView extends StatelessWidget {
                       children: [
                         Text(
                           item.title,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
                           ),
